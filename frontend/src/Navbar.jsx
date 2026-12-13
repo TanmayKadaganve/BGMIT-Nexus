@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import guideData from "./data/guideData";
 import moreData from "./data/moreData";
+import API from "./api";
 
 import "./Navbar.css";
 
@@ -12,6 +13,7 @@ export default function Navbar() {
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [problemStatementUrl, setProblemStatementUrl] = useState("");
 
   const [isFacultyLoggedIn, setIsFacultyLoggedIn] = useState(
     Boolean(
@@ -41,6 +43,15 @@ export default function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    fetch(`${API}/content/links?category=Problem%20Statements`)
+      .then((response) => response.ok ? response.json() : { links: [] })
+      .then(({ links = [] }) => {
+        setProblemStatementUrl(links[0]?.url || "");
+      })
+      .catch(() => setProblemStatementUrl(""));
+  }, []);
+
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "Syllabus", href: "/syllabus" },
@@ -54,6 +65,7 @@ export default function Navbar() {
   const moreLinks = [
     { label: "Academic Calendar", url: moreData.academicCalendar },
     { label: "Notice Board", href: "/notices" },
+    { label: "Problem Statements", url: problemStatementUrl, href: "/problem-statements" },
     { label: "Research Papers", href: "/research-papers" },
     ...(isFacultyLoggedIn ? [{ label: "Mentorship", href: "/mentorship" }] : []),
     { label: "Revaluation Guide", url: guideData.revaluation },

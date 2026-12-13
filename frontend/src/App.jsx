@@ -20,6 +20,7 @@ import AcademicUpdatesPage from "./pages/AcademicUpdatesPage";
 import { Link } from "react-router-dom";
 import MentorshipPage from "./pages/MentorshipPage";
 import ResearchPapersPage from "./pages/ResearchPapersPage";
+import ProblemStatementsPage from "./pages/ProblemStatementsPage";
 
 function FacultyProtectedRoute({ children }) {
   const token = localStorage.getItem("facultyToken");
@@ -115,6 +116,7 @@ function App() {
         <Route path="/notices" element={<AcademicUpdatesPage />} />
         <Route path="/mentorship" element={<MentorshipPage />} />
         <Route path="/research-papers" element={<ResearchPapersPage />} />
+        <Route path="/problem-statements" element={<ProblemStatementsPage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

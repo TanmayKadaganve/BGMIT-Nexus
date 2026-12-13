@@ -59,8 +59,8 @@ router.post("/ask", async (req, res) => {
     if (![4, 6, 7, 10].includes(marks)) {
       return res.status(400).json({ message: "Choose an answer size of 4, 6, 7, or 10 marks." });
     }
-    if (!process.env.OPENROUTER_API_KEY) {
-      return res.status(503).json({ message: "The Study Assistant is not configured yet. Add OPENROUTER_API_KEY to backend/.env and restart the backend." });
+    if (!process.env.GROQ_API_KEY) {
+      return res.status(503).json({ message: "The Study Assistant is not configured. Add GROQ_API_KEY to the backend environment and restart the backend." });
     }
 
     const queryTokens = tokens(question);
@@ -91,13 +91,12 @@ router.post("/ask", async (req, res) => {
     }));
     const excerpts = sources.map((source) => `[${source.label}] ${source.resourceName}, page ${source.page}\n${source.passage}`).join("\n\n");
 
-    const model = process.env.OPENROUTER_MODEL || "openrouter/free";
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
         "Content-Type": "application/json",
-        "X-Title": "Resource Hub Study Assistant",
       },
       body: JSON.stringify({
         model,
@@ -117,24 +116,23 @@ router.post("/ask", async (req, res) => {
     });
     const data = await response.json();
     if (!response.ok) {
-      console.error("OpenRouter provider error:", response.status, data?.error?.message || "request failed");
+      const providerError = data?.error?.message || data?.message || data?.detail || JSON.stringify(data);
+      console.error("Groq provider error:", response.status, String(providerError).slice(0, 1000));
       const providerMessages = {
-        401: "OpenRouter rejected the API key. Check OPENROUTER_API_KEY in Render and redeploy the backend.",
-        402: "OpenRouter reports that the account has reached its usage or credit limit. Check your OpenRouter account limits.",
-        403: "OpenRouter denied this request. Check the key permissions and account restrictions.",
-        404: "The configured OpenRouter model is unavailable. Set OPENROUTER_MODEL to openrouter/free in Render and redeploy.",
-        429: "OpenRouter is rate-limiting requests. Wait a little and try again.",
-        503: "No OpenRouter model is available right now. Please try again shortly.",
+        401: "Groq rejected the API key. Check GROQ_API_KEY in your backend environment.",
+        403: "Groq denied this request. Check your API key and account access.",
+        404: "The configured Groq model was not found. Check GROQ_MODEL against the available models.",
+        429: "The Groq API rate limit was reached. Wait a little and try again.",
+        502: "The Groq service is temporarily unavailable. Try again shortly.",
+        503: "The Groq service is temporarily unavailable. Try again shortly.",
       };
       return res.status(502).json({
-        message: providerMessages[response.status] || `OpenRouter could not answer (HTTP ${response.status}). Check the Render backend logs for details.`,
+        message: providerMessages[response.status] || `Groq could not answer (HTTP ${response.status}): ${String(providerError).slice(0, 350)}`,
       });
     }
 
     const answerContent = data.choices?.[0]?.message?.content;
-    const answer = (Array.isArray(answerContent)
-      ? answerContent.map((part) => part.text || "").join("\n")
-      : answerContent || "").trim();
+    const answer = (Array.isArray(answerContent) ? answerContent.map((part) => part.text || "").join("\n") : answerContent || "").trim();
     if (!answer) return res.status(502).json({ message: "The AI service returned an empty answer. Please try again." });
     const citedLabels = new Set([...answer.matchAll(/\[(S\d+)\]/g)].map((match) => match[1]));
     const citedSources = sources.filter((source) => citedLabels.has(source.label));
