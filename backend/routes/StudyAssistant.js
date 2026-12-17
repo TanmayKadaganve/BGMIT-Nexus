@@ -60,7 +60,7 @@ router.post("/ask", async (req, res) => {
       return res.status(400).json({ message: "Choose an answer size of 4, 6, 7, or 10 marks." });
     }
     if (!process.env.GROQ_API_KEY) {
-      return res.status(503).json({ message: "The Study Assistant is not configured. Add GROQ_API_KEY to the backend environment and restart the backend." });
+      return res.status(503).json({ message: "Sorry AI Assistant is busy,please try again some hour later" });
     }
 
     const queryTokens = tokens(question);
