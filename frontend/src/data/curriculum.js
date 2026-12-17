@@ -149,6 +149,7 @@ const curriculum = {
   makeSubject("Software Engineering & Project Management","BCS501",3),
   makeSubject("Theory of Computation","BCS503",3),
   makeSubject("Research Methodology and IPR","BRMK557",2),
+  makeSubject("Unix System Programming", "BCS515C"),
   makeSubject("Data Visualization Lab","BAIL504",1),
   makeSubject("Environmental Studies and E-waste Management","BCS508",1),
   makeSubject("Yoga","BYOK559",1)
