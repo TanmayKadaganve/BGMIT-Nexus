@@ -60,7 +60,7 @@ router.post("/ask", async (req, res) => {
       return res.status(400).json({ message: "Choose an answer size of 4, 6, 7, or 10 marks." });
     }
     if (!process.env.GROQ_API_KEY) {
-      return res.status(503).json({ message: "Sorry AI Assistant is busy,please try again some hour later" });
+      return res.status(503).json({ message: "The Study Assistant is not configured. Add GROQ_API_KEY to the backend environment and restart the backend." });
     }
 
     const queryTokens = tokens(question);
@@ -119,7 +119,8 @@ router.post("/ask", async (req, res) => {
       const providerError = data?.error?.message || data?.message || data?.detail || JSON.stringify(data);
       console.error("Groq provider error:", response.status, String(providerError).slice(0, 1000));
       const providerMessages = {
-        401: "Groq rejected the API key. Check GROQ_API_KEY in your backend environment.",
+        // Groq rejected the API key. Check GROQ_API_KEY in your backend environment.
+        401: "Sorry AI Assistant is busy,please try again some time later",
         403: "Groq denied this request. Check your API key and account access.",
         404: "The configured Groq model was not found. Check GROQ_MODEL against the available models.",
         429: "The Groq API rate limit was reached. Wait a little and try again.",
